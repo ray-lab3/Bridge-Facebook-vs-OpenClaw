@@ -23,3 +23,24 @@ export function verifySignature(
     Buffer.from(expectedSignature)
   );
 }
+
+export async function sendMessage(
+  recipientId: string,
+  text: string,
+  pageAccessToken: string
+): Promise<void> {
+  const url = `${GRAPH_API_URL}/me/messages`;
+  const body = {
+    recipient: { id: recipientId },
+    message: { text },
+  };
+  const params = { access_token: pageAccessToken };
+
+  try {
+    await axios.post(url, body, { params });
+  } catch (error) {
+    console.error("Facebook Graph API error, retrying...", error);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await axios.post(url, body, { params });
+  }
+}

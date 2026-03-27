@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import crypto from "crypto";
-import { verifySignature } from "../../services/facebook";
+import { verifySignature, sendMessage } from "../../services/facebook";
+import axios from "axios";
+
+vi.mock("axios");
+const mockedAxios = vi.mocked(axios);
 
 describe("verifySignature", () => {
   const appSecret = "test-app-secret";
@@ -24,5 +28,37 @@ describe("verifySignature", () => {
     const body = JSON.stringify({ test: "data" });
 
     expect(verifySignature(body, "", appSecret)).toBe(false);
+  });
+});
+
+describe("sendMessage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("sends text message via Graph API", async () => {
+    mockedAxios.post = vi.fn().mockResolvedValue({ data: { message_id: "mid.123" } });
+
+    await sendMessage("recipient-id", "Hello!", "page-token");
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      "https://graph.facebook.com/v19.0/me/messages",
+      {
+        recipient: { id: "recipient-id" },
+        message: { text: "Hello!" },
+      },
+      {
+        params: { access_token: "page-token" },
+      }
+    );
+  });
+
+  it("retries once on failure then throws", async () => {
+    mockedAxios.post = vi.fn().mockRejectedValue(new Error("Graph API error"));
+
+    await expect(sendMessage("recipient-id", "Hello!", "page-token")).rejects.toThrow(
+      "Graph API error"
+    );
+    expect(mockedAxios.post).toHaveBeenCalledTimes(2);
   });
 });
