@@ -1,0 +1,39 @@
+{
+  "name": "bridge-facebook-vs-openclaw",
+  "version": "1.0.0",
+  "description": "Bridge server kết nối Facebook Messenger với OpenClaw, cho phép tự động trả lời tin nhắn khách hàng trên Facebook Page thông qua OpenClaw AI.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "npx tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ray-lab3/Bridge-Facebook-vs-OpenClaw.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ray-lab3/Bridge-Facebook-vs-OpenClaw/issues"
+  },
+  "homepage": "https://github.com/ray-lab3/Bridge-Facebook-vs-OpenClaw#readme",
+  "dependencies": {
+    "axios": "^1.13.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  }
+}
